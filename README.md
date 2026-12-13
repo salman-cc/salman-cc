@@ -171,11 +171,11 @@ Custom user-scoped KDE Plasma 6.7 Wayland lock-screen shell (`Plasma/Shell`) eng
 <br>
 
 <!-- ACTIVITY:START -->
-- **Pull request** in [salman-cc/cam](https://github.com/salman-cc/cam): merged a pull request, today
-- **Pull request** in [salman-cc/Linux-Scripts](https://github.com/salman-cc/Linux-Scripts): merged a pull request, today
-- **Pull request** in [salman-cc/Arduino-IoT](https://github.com/salman-cc/Arduino-IoT): merged a pull request, today
-- **Pull request** in [salman-cc/FPGA-Vision-Processing](https://github.com/salman-cc/FPGA-Vision-Processing): merged a pull request, today
-- **Starred** [salman-cc/cam](https://github.com/salman-cc/cam), 3 days ago
+- **Push** in [salman-cc/Linux-Scripts](https://github.com/salman-cc/Linux-Scripts): updated `main`, yesterday
+- **Push** in [salman-cc/cam](https://github.com/salman-cc/cam): updated `main`, yesterday
+- **Push** in [salman-cc/Arduino-IoT](https://github.com/salman-cc/Arduino-IoT): updated `main`, yesterday
+- **Pull request** in [salman-cc/cam](https://github.com/salman-cc/cam): merged a pull request, yesterday
+- **Pull request** in [salman-cc/Linux-Scripts](https://github.com/salman-cc/Linux-Scripts): merged a pull request, yesterday
 <!-- ACTIVITY:END -->
 
 </details>
