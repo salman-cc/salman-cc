@@ -162,7 +162,7 @@ Custom user-scoped KDE Plasma 6.7 Wayland lock-screen shell (`Plasma/Shell`) eng
 </p>
 
 <!-- COUNTERS:START -->
-<sub>**Snapshot** ([all 22 public repositories](https://github.com/salman-cc?tab=repositories)): `13` original repositories · `279` contributions in the past year (`232` commits) · Core stack: `C, JavaScript & TypeScript, ARM Assembly & Linker, Python` · Latest push: `Nov 22, 2026`</sub>
+<sub>**Snapshot** ([all 23 public repositories](https://github.com/salman-cc?tab=repositories)): `14` original repositories · `293` contributions in the past year (`244` commits) · Core stack: `C, JavaScript & TypeScript, Shell & QML, ARM Assembly & Linker` · Latest push: `Dec 12, 2026`</sub>
 <!-- COUNTERS:END -->
 
 <details>
