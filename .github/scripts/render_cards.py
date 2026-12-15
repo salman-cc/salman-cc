@@ -131,8 +131,8 @@ def main():
     total = sum(d["count"] for d in days)
     top = max(d["count"] for d in days) or 1
     OUT.mkdir(exist_ok=True)
-    (OUT / "heatmap.svg").write_text(heatmap(days, total, top))
-    (OUT / "activity.svg").write_text(activity(days, total, top))
+    (OUT / "heatmap.svg").write_text(heatmap(days, total, top) + "\n")
+    (OUT / "activity.svg").write_text(activity(days, total, top) + "\n")
     print(f"drew cards for {len(days)} days, {total} contributions")
 
 
