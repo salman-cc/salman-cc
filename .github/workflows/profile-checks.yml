@@ -28,28 +28,26 @@ jobs:
       - name: Validate README structure and SVG assets
         run: python3 .github/scripts/check_readme.py
 
-      - name: Confirm the generators are idempotent
+      - name: Confirm the card generator is idempotent
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_USERNAME: salman-cc
         run: |
-          # First run absorbs live GitHub data (counters move with every push).
-          python3 .github/scripts/update_activity.py
-          python3 .github/scripts/update_repos.py
-          git --no-pager diff -- README.md data assets/github-telemetry.svg > /tmp/gen-run1.diff
-          # Second run must be a no-op: that is what idempotent means.
-          python3 .github/scripts/update_activity.py
-          python3 .github/scripts/update_repos.py
-          git --no-pager diff -- README.md data assets/github-telemetry.svg > /tmp/gen-run2.diff
-          if ! cmp -s /tmp/gen-run1.diff /tmp/gen-run2.diff; then
-            echo "::error::Generators are not idempotent: a second run changed the output again."
-            git --no-pager diff --stat -- README.md data assets/github-telemetry.svg
+          # No token here, so the script draws from the committed data only.
+          # The committed cards must already match that data, and a second run
+          # must change nothing.
+          python3 .github/scripts/render_cards.py
+          git --no-pager diff -- cards data > /tmp/gen-run1.diff
+          python3 .github/scripts/render_cards.py
+          git --no-pager diff -- cards data > /tmp/gen-run2.diff
+          if [ -s /tmp/gen-run1.diff ] || ! cmp -s /tmp/gen-run1.diff /tmp/gen-run2.diff; then
+            echo "::error::Cards are out of date with data/, or the generator is not idempotent."
+            git --no-pager diff --stat -- cards data
             exit 1
           fi
-          echo "Generators are idempotent."
+          echo "Cards match data/ and the generator is idempotent."
 
-      - name: Report unused relative assets
+      - name: Report unused cards
         run: |
-          for asset in $(find assets -type f -name '*.svg'); do
-            grep -qF "$asset" README.md || { echo "::error::Asset not referenced by README: $asset"; exit 1; }
+          for card in $(find cards -type f -name '*.svg'); do
+            grep -qF "$card" README.md || { echo "::error::Card not referenced by README: $card"; exit 1; }
           done
