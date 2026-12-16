@@ -29,7 +29,7 @@ python3 .github/scripts/render_cards.py
 
 The script reads `data/contributions.json`. With `GITHUB_TOKEN` set it first refreshes that file from the GitHub GraphQL API, then writes `cards/heatmap.svg` and `cards/activity.svg`. `STATIC=1` draws the final frame with no animation. No other card is generated. The rest are edited by hand.
 
-There is no scheduled workflow for this. The cards refresh when someone runs the script with a token and commits the result.
+`.github/workflows/update-cards.yml` runs the script every day at `02:41` UTC and commits any change to `cards/` and `data/`, so the grid and the bars stay current on their own. To redraw them by hand before the next run, run the script with a token and commit the result.
 
 ## Checks
 
@@ -50,9 +50,14 @@ git diff --check
 
 ## Workflows
 
-Only `profile-checks.yml` is active.
+Two are active.
 
-GitHub does not let apps or bots create files under `.github/workflows/`, so workflow files are kept as templates in `docs/workflow-templates/` and `scripts/enable-automation.sh` copies them into place:
+| Workflow | When | What it does |
+| :-- | :-- | :-- |
+| `profile-checks.yml` | Push and pull request to `main` | Runs the checks above |
+| `update-cards.yml` | Daily at `02:41` UTC | Redraws the contribution cards and commits `cards/` and `data/` |
+
+GitHub does not let apps or bots create files under `.github/workflows/`, so workflow files are also kept as templates in `docs/workflow-templates/` and `scripts/enable-automation.sh` copies them into place:
 
 ```bash
 bash scripts/enable-automation.sh
