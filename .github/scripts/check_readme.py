@@ -13,12 +13,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 README = Path("README.md")
+CARD_DIR = Path("cards")
 ASSETS_DIR = Path("assets")
-
-MARKERS = [
-    ("<!-- COUNTERS:START -->", "<!-- COUNTERS:END -->"),
-    ("<!-- ACTIVITY:START -->", "<!-- ACTIVITY:END -->"),
-]
 
 STYLE_RULES = [
     ("\u2014", "em dash. Use a comma, a colon, a full stop, or split the sentence."),
@@ -56,15 +52,15 @@ def relative_targets(content: str) -> set[str]:
     for match in RELATIVE_ASSET.findall(content) + RELATIVE_LINK.findall(content):
         if match.startswith(("http://", "https://", "#", "mailto:", "data:")):
             continue
-        targets.add(match)
+        targets.add(match[2:] if match.startswith("./") else match)
     return targets
 
 
-def validate_svgs(problems: list[str]) -> None:
-    """Verify every SVG file under assets/ is well-formed XML."""
-    if not ASSETS_DIR.exists():
+def validate_svgs(problems: list[str], directory: Path = ASSETS_DIR) -> None:
+    """Verify every SVG file in the directory is well-formed XML."""
+    if not directory.exists():
         return
-    for svg_file in sorted(ASSETS_DIR.glob("*.svg")):
+    for svg_file in sorted(directory.glob("*.svg")):
         if svg_file.stat().st_size == 0:
             problems.append(f"SVG asset is empty: {svg_file}")
             continue
@@ -82,15 +78,6 @@ def main() -> int:
     content = README.read_text(encoding="utf-8")
     problems: list[str] = []
 
-    for start, end in MARKERS:
-        if content.count(start) != 1 or content.count(end) != 1:
-            problems.append(
-                f"Marker pair {start} / {end} must appear exactly once "
-                f"(found {content.count(start)} / {content.count(end)})."
-            )
-        elif content.index(start) > content.index(end):
-            problems.append(f"Marker pair {start} / {end} is out of order.")
-
     if "ccsalman545" in content:
         problems.append("README still references old GitHub username 'ccsalman545'.")
 
@@ -102,6 +89,12 @@ def main() -> int:
             problems.append(f"SVG asset is empty: {path}")
 
     validate_svgs(problems)
+    validate_svgs(problems, CARD_DIR)
+
+    referenced = relative_targets(content)
+    for card in sorted(CARD_DIR.glob("*.svg")):
+        if card.as_posix() not in referenced:
+            problems.append(f"Card not referenced by README: {card.as_posix()}")
 
     seen_style: list[str] = []
     for needle, reason in STYLE_RULES:
@@ -130,9 +123,8 @@ def main() -> int:
         print(f"\n{len(problems)} problem(s) found.")
         return 1
 
-    labels = re.findall(r"<!--\s*(.*?)\s*-->", "".join(start for start, _ in MARKERS))
-    markers = ", ".join(labels)
-    print(f"README checks passed ({len(content):,} characters, markers: {markers}).")
+    cards = len(list(CARD_DIR.glob("*.svg"))) if CARD_DIR.exists() else 0
+    print(f"README checks passed ({len(content):,} characters, {cards} cards referenced).")
     return 0
 
 
