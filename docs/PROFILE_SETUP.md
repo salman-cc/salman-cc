@@ -1,63 +1,64 @@
-# Profile README Operations & Design Guide
+# Profile README setup
 
-This repository (`salman-cc/salman-cc`) powers the public GitHub profile rendered at [github.com/salman-cc](https://github.com/salman-cc).
+This repository (`salman-cc/salman-cc`) renders the public profile at [github.com/salman-cc](https://github.com/salman-cc).
 
-## Visual & Technical Architecture
+## What renders
 
-The profile uses a minimalist, dark-surface engineering aesthetic (`#090C12` / `#101520`) accented with Signal Orange (`#FF6B35`), inspired by Linear, Vercel, and modern hardware-systems documentation. Every visual component is a crisp, repository-hosted SVG so the profile loads instantaneously without relying on rate-limited external widget servers.
+`README.md` references a set of SVG cards in `cards/`, plus a short `whoami` text block so the profile is not images only. Every card is a file in this repository. There are no external widget services.
 
-```text
-salman-cc/
-├── README.md                        # Public GitHub profile document
-├── assets/                          # Self-hosted vector design system (#FF6B35 accent)
-│   ├── hero-banner.svg              # 880x312 hero banner + hardware-firmware schematic
-│   ├── system-architecture.svg      # 880x236 4-layer silicon-to-autonomy diagram
-│   ├── github-telemetry.svg         # 880x356 auto-generated stats, heatmap & languages
-│   ├── section-divider.svg          # Precision hairline divider with orange node
-│   └── link-*.svg                   # Minimalist dark action pills for verified links
-├── data/                            # Generated Shields.io endpoint JSON payloads
-│   └── repos.json, stars.json, forks.json, followers.json, languages.json, updated.json
-├── .github/
-│   └── scripts/
-│       ├── profile_common.py        # Dependency-free GitHub REST + GraphQL client
-│       ├── update_repos.py          # Generates assets/github-telemetry.svg + counters
-│       ├── update_activity.py       # Refreshes recent public GitHub events block
-│       ├── check_readme.py          # Structural, XML, link, and style validator
-│       └── featured.json            # Curated flagship repository list
-├── scripts/
-│   └── enable-automation.sh         # Copies workflow templates into .github/workflows/
-└── docs/
-    ├── PROFILE_SETUP.md             # Maintenance and automation documentation
-    └── workflow-templates/          # Scheduled GitHub Actions workflow templates
+## Cards
+
+| File | What it is |
+| :-- | :-- |
+| `cards/name.svg` | Header: photo cut out on the cream card, with the name, "Electronics enthusiast" and the university line |
+| `cards/heatmap.svg` | Contribution grid for the last year |
+| `cards/activity.svg` | Last 12 months as bars, with active days, longest streak and busiest day |
+| `cards/now.svg` | What is being worked on now |
+| `cards/embedded.svg`, `cards/fpga.svg`, `cards/linux.svg`, `cards/software.svg` | Stack tiles |
+| `cards/embedded-projects.svg`, `cards/fpga-vision.svg`, `cards/cam.svg`, `cards/h753zi.svg` | Project cards |
+| `cards/footer.svg` | The `git push origin main` bar |
+| `cards/link-github.svg`, `cards/link-linkedin.svg`, `cards/link-instagram.svg` | Link buttons |
+
+`assets/` holds the files from the earlier design. Nothing in the README references them any more.
+
+## Regenerating the contribution cards
+
+```bash
+python3 .github/scripts/render_cards.py
 ```
 
-## Enabling Scheduled Automation
+The script reads `data/contributions.json`. With `GITHUB_TOKEN` set it first refreshes that file from the GitHub GraphQL API, then writes `cards/heatmap.svg` and `cards/activity.svg`. `STATIC=1` draws the final frame with no animation. No other card is generated. The rest are edited by hand.
 
-Because GitHub blocks automated apps from writing directly under `.github/workflows/`, workflows live in `docs/workflow-templates/`. Install them once from a local clone:
+There is no scheduled workflow for this. The cards refresh when someone runs the script with a token and commits the result.
+
+## Checks
+
+`.github/workflows/profile-checks.yml` runs on every push and pull request to `main`:
+
+1. Compiles the scripts in `.github/scripts`.
+2. Runs `check_readme.py`: every referenced path exists, every SVG parses as XML, every card in `cards/` is referenced by the README, no em dashes or curly quotes, no phrasing from the house-style list, no markup GitHub strips, README under 512 KB.
+3. Runs `render_cards.py` twice and compares the diffs: the committed cards must match `data/`, and a second run must change nothing.
+
+To run the same checks locally:
+
+```bash
+python3 -m compileall -q .github/scripts
+python3 .github/scripts/render_cards.py
+python3 .github/scripts/check_readme.py
+git diff --check
+```
+
+## Workflows
+
+Only `profile-checks.yml` is active.
+
+GitHub does not let apps or bots create files under `.github/workflows/`, so workflow files are kept as templates in `docs/workflow-templates/` and `scripts/enable-automation.sh` copies them into place:
 
 ```bash
 bash scripts/enable-automation.sh
 git add .github/workflows
-git commit -m "ci: enable profile telemetry workflows"
+git commit -m "ci: enable profile automation"
 git push
 ```
 
-Then configure **Settings -> Actions -> General -> Workflow permissions -> Read and write permissions**.
-
-| Workflow | Schedule (UTC) | Purpose |
-| :-- | :-- | :-- |
-| `update-repos.yml` | Mondays `04:23` | Rebuilds `assets/github-telemetry.svg`, `<!-- COUNTERS -->`, and `data/*.json` |
-| `update-activity.yml` | Daily `02:17` | Updates `<!-- ACTIVITY -->` from public GitHub events |
-| `profile-checks.yml` | Push / PR to `main` | Validates markers, SVG XML, relative links, and generator idempotency |
-
-## Local Validation
-
-All scripts run on Python 3 standard library with zero external package dependencies:
-
-```bash
-python3 -m compileall -q .github/scripts
-python3 .github/scripts/update_repos.py
-python3 .github/scripts/update_activity.py
-python3 .github/scripts/check_readme.py
-git diff --check
-```
+The scheduled activity and telemetry workflows were removed. They rewrote marker blocks in the older README, and the current README has no markers for them to write into.
